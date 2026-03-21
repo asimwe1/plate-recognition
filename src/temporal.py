@@ -2,7 +2,7 @@ import time
 from collections import deque
 
 BUFFER_SIZE = 5
-CONFIRM_THRESHOLD = 3
+CONFIRM_THRESHOLD = 1
 COOLDOWN_SECONDS = 10
 
 
