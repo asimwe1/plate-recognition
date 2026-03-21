@@ -45,19 +45,15 @@ def process_frame(frame, temporal):
         valid, formatted = validate_plate(text)
 
         x, y, w, h = plate_info["bbox"]
-        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
 
         if valid:
+            cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
             cv2.putText(frame, formatted, (x, y - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
             confirmed = temporal.update(formatted)
             if confirmed:
                 save_result(confirmed, frame)
                 results.append(confirmed)
-        else:
-            if text:
-                cv2.putText(frame, f"? {text}", (x, y - 10),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
 
     return frame, results
 
@@ -136,26 +132,25 @@ def run_image(path):
     print(f"Detected {len(plates)} plate(s)")
 
     for plate_info in plates:
-        aligned = align_plate(plate_info)
-        text = read_plate(aligned)
-        valid, formatted = validate_plate(text)
+        try:
+            aligned = align_plate(plate_info)
+            text = read_plate(aligned)
+            valid, formatted = validate_plate(text)
 
-        x, y, w, h = plate_info["bbox"]
-        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+            x, y, w, h = plate_info["bbox"]
+            print(f"DEBUG: Found plate at ({x},{y}). Raw Tesseract Text: '{text}' | Valid: {valid}", flush=True)
 
-        if valid:
-            cv2.putText(frame, formatted, (x, y - 10),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
-            save_result(formatted, frame)
-        else:
-            cv2.putText(frame, f"Raw: {text}", (x, y - 10),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 165, 255), 2)
+            if valid:
+                cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
+                cv2.putText(frame, formatted, (x, y - 10),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
+                save_result(formatted, frame)
+            else:
+                pass
+        except Exception as e:
+            print(f"EXCEPTION ON PLATE: {e}")
 
-    cv2.imshow("ANPR - Image", frame)
-    print("Press any key to close")
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
-
+    print("Image processing complete.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="ANPR - Car Number Plate Extraction")
